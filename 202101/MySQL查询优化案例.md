@@ -144,3 +144,29 @@ SELECT id, user_id, entry_time
 
 可以看到rows扫描行大幅度降低，最终在0.046秒查询到了106行数据。
 ```
+
+# explain各列解析说明
+
+各列解析说明：
+id：表示执行的顺序，id的值相同时，执行顺序是从上到下，id的值不同时，id的值越大，优先级越高，越先执行
+
+select_type:
+1、SIMPLE表示不包含子查询和union
+2、查询中若包含子查询，最外层查询则标记为：PRIMARY
+3、在select或者where列表中包含了子查询，则标记为：SUBQUERY
+4、在from的子查询会标记为：DERIVED 
+5、从union selcect出来的结果被标志为：UNION RESULT
+
+type:
+表示找到需要行的访问类型
+ALL，index，range，ref，eq_ref，const，system，NULL
+性能从最差到最好
+
+key:
+表示使用哪个索引
+
+rows:
+表示影响的行数
+
+extra:
+表示查询帅选的类型，比如使用了where条件，索引条件，或者排序，或者临时表空间
