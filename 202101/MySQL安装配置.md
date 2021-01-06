@@ -65,7 +65,56 @@ firewall-cmd  --zone=public  --list-ports
 skip-grant-tables
 ```
 
-### 用户和权限配置
+## 用户及权限配置
+
+寻找初始化密码
+
+```
+[root@iz2zehxps1f8adfzc3305pz download]# grep 'temporary password' /var/log/mysqld.log 
+2019-11-11T12:10:26.778076Z 1 [Note] A temporary password is generated for root@localhost: kL4oy!D4yH,?
+```
+
+建立普通用户
+```SQL
+# 寻找初始化密码
+[root@iz2zehxps1f8adfzc3305pz download]# grep 'temporary password' /var/log/mysqld.log 
+2019-11-11T12:10:26.778076Z 1 [Note] A temporary password is generated for root@localhost: kL4oy!D4yH,?
+# 登录
+mysql -h127.0.0.1 -P3306 -uroot -p
+# 重置root账号密码
+alter user 'root'@'localhost' IDENTIFIED BY 'yyxz';
+# 创建用户
+## 说明：@后面的ip地址为允许连接的客户端的ip地址，如果改为 '%'，就表示客户端没有ip地址的限制。
+create user 'yyxz'@'%' identified by 'yyxz';
+
+# 给新用户授权：
+## 赋予新用户，从本地操作所有数据库.所有数据表的所有权限
+grant all privileges on *.* to 'yyxz'@'127.0.0.1' identified by 'yyxz';
+## 赋予新用户，从外部操作所有数据库.所有数据表的所有权限（没有外部客户端的IP限制，但本地有限制）
+grant all privileges on *.* to 'yyxz'@'%' identified by 'yyxz';
+## 注意：Mysql8授权写法如下：
+grant all privileges on *.* to 'yyxz'@'%';
+## 只允许访问单个数据库
+GRANT SELECT, INSERT, UPDATE, REFERENCES, DELETE, CREATE, DROP, ALTER, INDEX, CREATE VIEW, SHOW VIEW ON `yyxz_slave`.* TO 'yyxz'@'%';
+
+# 刷新权限
+FLUSH PRIVILEGES;
+
+# 如果客户端还是无法访问，则修改密码格式。
+alter user 'yyxz'@'%' identified with mysql_native_password by 'yyxz';
+
+# 删除用户：
+DROP USER user01@%;
+DROP USER user01@127.0.0.1;
+```
+
+给root用户授权所有ip都可以访问
+```SQL
+mysql> grant all privileges on *.* to 'root'@'%';
+mysql> FLUSH PRIVILEGES;
+```
+
+docker下用户和权限配置示例：
 
 ```
 # docker restart mysql8
@@ -107,7 +156,19 @@ mysql> GRANT SELECT, INSERT, UPDATE, REFERENCES, DELETE, CREATE, DROP, ALTER, IN
 mysql> flush privileges;
 ```
 
-### 主从配置（可选）
+## 数据快速导入
+
+csv格式数据后快速导入
+```SQL
+load data local infile 'D:\\gitRepo\\private\\gitee\\yyxz\\DBDesign\\summaryl.csv' into table `yyxz_test`.`t_bill_summary` fields escaped by '\\' terminated by '\t' lines terminated by '\n' (`id`, `school_id`, `bill_count`, `should_settle_amount`, `refund_amount`, `voucher_refund_amount`, `service_charge_amount`, `order_amount`, `apply_refund_amount`, `source`, `product_tag_amount_detail`, `check_bill_status`, `check_bill_date`, `remark`, `wx_mch_id`, `create_time`, `update_time`)
+```
+
+如果提示错误，则打开下面的开关：
+```SQL
+show global variables like 'local_infile';
+set global local_infile=1;
+```
+### 主从配置
 
 主机ip：152 从机ip：225
 
@@ -259,3 +320,4 @@ https://www.cnblogs.com/badtree/articles/10130695.html
 - 使用Docker搭建MySQL服务
 
 https://www.cnblogs.com/sablier/p/11605606.html
+

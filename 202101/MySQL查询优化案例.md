@@ -148,6 +148,7 @@ SELECT id, user_id, entry_time
 # explain各列解析说明
 
 各列解析说明：
+
 id：表示执行的顺序，id的值相同时，执行顺序是从上到下，id的值不同时，id的值越大，优先级越高，越先执行
 
 select_type:
