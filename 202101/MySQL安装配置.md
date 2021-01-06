@@ -216,7 +216,7 @@ mysql> show master status;
 +------------------+----------+----------------------------------+------------------+-------------------+ 
 | File             | Position | Binlog_Do_DB                     | Binlog_Ignore_DB | Executed_Gtid_Set | 
 +------------------+----------+----------------------------------+------------------+-------------------+ 
-| mysql-bin.000001 |    52905 | k12platform_dev,k12platform_test |                  |                   | 
+| mysql-bin.000001 |    52905 | yyxz_dev,yyxz_test |                  |                   | 
 +------------------+----------+----------------------------------+------------------+-------------------+ 
 ```
 
@@ -276,8 +276,8 @@ mysql> show slave status\G;
 # log_bin
 log-bin=mysql-bin
 server-id=1
-binlog-do-db=k12platform_dev
-binlog-do-db=k12platform_test
+binlog-do-db=yyxz_dev
+binlog-do-db=yyxz_test
 ```
 
 如果出现如下错误，有两种解决方式：
