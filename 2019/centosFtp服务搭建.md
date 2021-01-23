@@ -471,3 +471,6 @@ Fetching /home/yyxz/yyxz/yyxz-1.0-SNAPSHOT.jar to /home/yyxz/yyxz/yyxz-1.0-SNAPS
 /home/yyxz/yyxz/yyxz-1.0-SNAPSHOT.jar                                           100%   71MB 640.0KB/s   01:54    
 sftp> exit  
 ```
+
+# 查看密码的方法
+db_dump -d a /etc/vsftpd/vsftpd_login.db
